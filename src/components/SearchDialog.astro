@@ -231,6 +231,20 @@
 
   input.addEventListener('input', () => render(input.value));
 
+  // 검색어를 GA4 표준 search 이벤트로 남긴다. 입력마다 보내면 '리', '리액' 같은 조각이
+  // 쌓이므로 결과를 누르거나 창을 닫을 때 한 번만. 결과 클릭은 페이지 이동이라 close 가 안 올 수 있다.
+  let sentTerm = '';
+  const trackSearch = () => {
+    const term = input.value.trim();
+    if (!term || term === sentTerm) return;
+    sentTerm = term;
+    (window as { gtag?: (...args: unknown[]) => void }).gtag?.('event', 'search', { search_term: term });
+  };
+  results.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement).closest('a')) trackSearch();
+  });
+  dialog.addEventListener('close', trackSearch);
+
   // Enter 로 폼이 닫히지 않게 하고, 첫 결과로 이동시킨다.
   input.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter') return;

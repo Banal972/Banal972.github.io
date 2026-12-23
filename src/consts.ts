@@ -26,6 +26,15 @@ export const ADSENSE = {
   client: "ca-pub-2915330933826179",
 } as const;
 
+/**
+ * Google Analytics 4. dev 서버에서는 로드하지 않는다.
+ * 애드센스 클릭·수익은 여기서 이벤트로 못 잡는다(광고가 교차 출처 iframe 이라).
+ * GA4 관리 > 제품 링크 > AdSense 연결로 '게시자 광고' 보고서에서 본다.
+ */
+export const GA = {
+  id: "G-13N826ETTF",
+} as const;
+
 export const NAV = [
   { label: "홈", href: "/" },
   { label: "카테고리", href: "/categories/" },

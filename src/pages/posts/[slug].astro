@@ -66,6 +66,7 @@ const hasToc = tocHeadings.length >= 2;
   schema={postSchema(post)}
   publishedAt={post.data.date}
   updatedAt={post.data.updated}
+  contentGroup={categoryLabel(category)}
 >
   <article class="post">
     {/* 제목·본문·꼬리말을 한 그리드에 넣어야 목차 컬럼이 있어도 세로 축이 안 어긋난다 */}

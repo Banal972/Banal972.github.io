@@ -1,5 +1,5 @@
 ---
-import { SITE, VERIFICATION, ADSENSE } from '~/consts';
+import { SITE, VERIFICATION, ADSENSE, GA } from '~/consts';
 import '~/styles/global.css';
 
 interface Props {
@@ -12,6 +12,8 @@ interface Props {
   noindex?: boolean;
   /** JSON-LD. 페이지별로 src/lib/schema.ts 의 빌더가 만들어 넘긴다. */
   schema?: unknown;
+  /** GA4 콘텐츠 그룹. 글 페이지는 카테고리를 넘겨 '어느 분류 글이 잘 읽히나'를 본다. */
+  contentGroup?: string;
 }
 
 const {
@@ -24,14 +26,17 @@ const {
   updatedAt,
   noindex = false,
   schema,
+  contentGroup,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(image, Astro.site).href;
 const fullTitle = title === SITE.title ? `${SITE.title} — ${SITE.tagline}` : `${title} | ${SITE.title}`;
 
-// AdSense 는 프로덕션 빌드에서만. dev 서버에서 광고 스크립트가 뜨면 시끄럽다.
+// AdSense·GA 는 프로덕션 빌드에서만. dev 서버 방문이 통계에 섞이면 안 된다.
 const showAds = import.meta.env.PROD;
+const showAnalytics = import.meta.env.PROD;
+const gaConfig = contentGroup ? { content_group: contentGroup } : {};
 ---
 
 <meta charset="utf-8" />
@@ -93,6 +98,22 @@ const showAds = import.meta.env.PROD;
       src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE.client}`}
       crossorigin="anonymous"
     />
+  )
+}
+
+{
+  showAnalytics && (
+    <>
+      <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA.id}`} />
+      <script is:inline define:vars={{ gaId: GA.id, gaConfig }}>
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () {
+          dataLayer.push(arguments);
+        };
+        gtag('js', new Date());
+        gtag('config', gaId, gaConfig);
+      </script>
+    </>
   )
 }
 
