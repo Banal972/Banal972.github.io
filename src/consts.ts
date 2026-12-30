@@ -53,6 +53,7 @@ export const CATEGORY_META: Record<string, { label: string; hue: number }> = {
   Native: { label: "React Native", hue: 265 },
   Nextjs: { label: "Next.js", hue: 220 },
   React: { label: "React", hue: 199 },
+  Backend: { label: "백엔드", hue: 12 },
   Foundation: { label: "기초·개념", hue: 160 },
   Blog: { label: "회고록", hue: 340 },
   Javascript: { label: "JS · TS", hue: 45 },
@@ -67,6 +68,7 @@ export const CATEGORY_META: Record<string, { label: string; hue: number }> = {
 export const CATEGORY_GROUPS: { label?: string; categories: string[] }[] = [
   { label: "프론트엔드", categories: ["Nextjs", "React", "Javascript"] },
   { label: "앱", categories: ["Native", "Flutter"] },
+  { categories: ["Backend"] },
   { categories: ["Foundation"] },
   { categories: ["Blog"] },
 ];

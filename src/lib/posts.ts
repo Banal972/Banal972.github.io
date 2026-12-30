@@ -3,10 +3,17 @@ import { CATEGORY_META, PROJECTS } from "~/consts";
 
 export type Post = CollectionEntry<"blog">;
 
-/** 최신순 정렬된 전체 글. 초안은 프로덕션 빌드에서 제외된다. */
+/**
+ * 초안은 `npm run dev:draft` 에서만 보인다.
+ * `npm run dev` 는 배포될 글과 똑같이 보여야 무엇이 올라가는지 알 수 있다.
+ */
+const SHOW_DRAFTS = import.meta.env.DEV && process.env.SHOW_DRAFTS === "1";
+
+/** 최신순 정렬된 전체 글 */
 export async function getPosts(): Promise<Post[]> {
-  const posts = await getCollection("blog", ({ data }) =>
-    import.meta.env.PROD ? !data.draft : true,
+  const posts = await getCollection(
+    "blog",
+    ({ data }) => SHOW_DRAFTS || !data.draft,
   );
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
