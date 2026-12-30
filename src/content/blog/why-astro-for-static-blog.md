@@ -3,6 +3,8 @@ title: "정적 블로그에 Next.js 대신 Astro를 고른 이유"
 date: 2026-10-26
 categories: ["Nextjs"]
 tags: ["Astro", "정적 사이트", "SSG", "웹 성능", "마이그레이션"]
+heroImage: "/assets/img/post/2026-10-26-why-astro-for-static-blog/astro-og.jpg"
+heroAlt: "Astro 공식 대표 이미지"
 draft: false
 ---
 
