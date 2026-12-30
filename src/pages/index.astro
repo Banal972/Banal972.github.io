@@ -2,26 +2,21 @@
 import Base from '~/layouts/Base.astro';
 import PostCard from '~/components/PostCard.astro';
 import PostGrid from '~/components/PostGrid.astro';
-import CategoryChips from '~/components/CategoryChips.astro';
 import Pagination from '~/components/Pagination.astro';
 import { SITE } from '~/consts';
 import { siteSchema } from '~/lib/schema';
-import { countBy, getPosts, postCategories, withPinned } from '~/lib/posts';
+import { getPosts, withPinned } from '~/lib/posts';
 
 const all = withPinned(await getPosts());
-const categories = countBy(all, postCategories);
 
 const totalPages = Math.max(1, Math.ceil(all.length / SITE.postsPerPage));
 const [featured, ...rest] = all.slice(0, SITE.postsPerPage);
 ---
 
 <Base title={SITE.title} schema={siteSchema()}>
-  <section class="hero">
-    <div class="container">
-      <p class="eyebrow">Banal.log</p>
-      <h1>{SITE.tagline}</h1>
-      <p class="hero-desc">{SITE.description}</p>
-    </div>
+  <section class="container hero">
+    <h1>{SITE.tagline}</h1>
+    <p class="hero-desc">{SITE.description}</p>
   </section>
 
   {
@@ -38,8 +33,6 @@ const [featured, ...rest] = all.slice(0, SITE.postsPerPage);
       <span class="total">{all.length}편</span>
     </div>
 
-    <CategoryChips categories={categories} total={all.length} />
-
     <div class="feed-grid">
       <PostGrid posts={rest} />
     </div>
@@ -50,26 +43,29 @@ const [featured, ...rest] = all.slice(0, SITE.postsPerPage);
 
 <style>
   .hero {
-    padding-block: clamp(3rem, 8vw, 5.5rem) clamp(2rem, 4vw, 3rem);
+    padding-block: clamp(1.75rem, 4vw, 2.25rem) 1.5rem;
   }
 
   .hero h1 {
-    margin-top: 0.6rem;
-    font-size: clamp(2rem, 6vw, 3.25rem);
-    letter-spacing: -0.04em;
+    font-size: clamp(1.5rem, 4vw, 1.75rem);
+    letter-spacing: -0.035em;
   }
 
   .hero-desc {
-    margin-top: 1rem;
-    max-width: 46ch;
+    margin-top: 0.5rem;
     color: var(--text-muted);
-    font-size: clamp(0.9375rem, 2vw, 1.0625rem);
+    font-size: 0.9375rem;
   }
 
-  .featured {
-    padding-bottom: clamp(3rem, 6vw, 4.5rem);
-    margin-bottom: clamp(3rem, 6vw, 4.5rem);
-    border-bottom: 1px solid var(--line);
+  /* 넓은 화면에서는 왼쪽 메뉴의 프로필이 소개를 대신한다 */
+  @media (min-width: 960px) {
+    .hero-desc {
+      display: none;
+    }
+  }
+
+  .feed {
+    padding-top: clamp(2.5rem, 5vw, 3rem);
   }
 
   .total {
@@ -78,7 +74,4 @@ const [featured, ...rest] = all.slice(0, SITE.postsPerPage);
     font-variant-numeric: tabular-nums;
   }
 
-  .feed-grid {
-    margin-top: 2.25rem;
-  }
 </style>

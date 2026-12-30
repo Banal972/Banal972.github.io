@@ -2,6 +2,9 @@
 import BaseHead from '~/components/BaseHead.astro';
 import Header from '~/components/Header.astro';
 import Footer from '~/components/Footer.astro';
+import CategoryTree from '~/components/CategoryTree.astro';
+import MenuDrawer from '~/components/MenuDrawer.astro';
+import Profile from '~/components/Profile.astro';
 import SearchDialog from '~/components/SearchDialog.astro';
 import { SITE } from '~/consts';
 
@@ -15,7 +18,11 @@ interface Props {
   noindex?: boolean;
   schema?: unknown;
   contentGroup?: string;
+  /** 왼쪽 메뉴에서 켜둘 항목의 주소. 없으면 현재 주소로 찾는다. */
+  menuPath?: string;
 }
+
+const { menuPath } = Astro.props;
 ---
 
 <!doctype html>
@@ -26,13 +33,59 @@ interface Props {
   <body>
     <a class="skip" href="#main">본문으로 건너뛰기</a>
     <Header />
-    <main id="main">
-      <slot />
-    </main>
-    <Footer />
+    <div class="shell">
+      {/* 좁은 화면에서는 숨기고 헤더의 서랍(MenuDrawer)이 대신한다 */}
+      <aside class="side">
+        <Profile />
+        <nav aria-label="카테고리">
+          <CategoryTree active={menuPath} />
+        </nav>
+      </aside>
+      <div class="page">
+        <main id="main">
+          <slot />
+        </main>
+        <Footer />
+      </div>
+    </div>
     <SearchDialog />
+    <MenuDrawer menuPath={menuPath} />
 
     <style>
+      .side {
+        display: none;
+      }
+
+      .page {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      main {
+        flex: 1;
+        padding-right: var(--page-offset);
+        /* 본문이 화면 폭이 아니라 메뉴를 뺀 폭에 맞춰 배치를 바꾸게 한다 */
+        container-type: inline-size;
+      }
+
+      @media (min-width: 960px) {
+        .shell {
+          display: grid;
+          grid-template-columns: var(--side-w) minmax(0, 1fr);
+        }
+
+        .side {
+          display: block;
+          position: sticky;
+          top: var(--header-h);
+          height: calc(100vh - var(--header-h));
+          overflow-y: auto;
+          padding: 1.5rem 0.9rem;
+          border-right: 1px solid var(--line);
+        }
+      }
+
       .skip {
         position: fixed;
         top: 0.5rem;

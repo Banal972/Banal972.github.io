@@ -1,5 +1,6 @@
 ---
 import { SITE, NAV } from '~/consts';
+const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
@@ -14,13 +15,14 @@ import { SITE, NAV } from '~/consts';
       <a href="/feed.xml">RSS</a>
     </nav>
 
-    <p class="copy">Built with Astro.</p>
+    <p class="copy">© {year} {SITE.author.name}.</p>
   </div>
 </footer>
 
 <style>
   .site-footer {
     margin-top: 6rem;
+    padding-right: var(--page-offset);
     border-top: 1px solid var(--line);
     background: var(--bg-subtle);
   }

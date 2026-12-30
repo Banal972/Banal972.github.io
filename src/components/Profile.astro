@@ -1,0 +1,46 @@
+---
+import { SITE } from '~/consts';
+---
+
+<a class="profile" href="/about/">
+  <img src={SITE.author.avatar} alt="" width="52" height="52" />
+  <strong>{SITE.author.name}</strong>
+  <span>{SITE.author.bio}</span>
+</a>
+
+<style>
+  .profile {
+    display: block;
+    margin-bottom: 1rem;
+    padding: 0 0.65rem 1.1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  img {
+    width: 52px;
+    height: 52px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  strong {
+    display: block;
+    margin-top: 0.7rem;
+    font-size: 0.9375rem;
+    transition: color 0.15s ease;
+  }
+
+  .profile:hover strong {
+    color: var(--accent-text);
+  }
+
+  span {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+    word-break: keep-all;
+  }
+</style>

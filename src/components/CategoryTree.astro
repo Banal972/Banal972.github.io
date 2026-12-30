@@ -1,0 +1,147 @@
+---
+import { CATEGORY_GROUPS, PROJECT_CATEGORY } from '~/consts';
+import {
+  categoryLabel,
+  countBy,
+  getPosts,
+  getProjects,
+  postCategories,
+  projectUrl,
+  slugify,
+} from '~/lib/posts';
+
+interface Props {
+  active?: string;
+}
+
+interface Item {
+  label: string;
+  count: number;
+  href?: string;
+  children?: Item[];
+}
+
+const posts = await getPosts();
+const counts = new Map(countBy(posts, postCategories).map((c) => [c.name, c.count]));
+const grouped = new Set(CATEGORY_GROUPS.flatMap((g) => g.categories));
+const ungrouped = [...counts.keys()].filter((name) => !grouped.has(name));
+
+const toItem = (name: string): Item => ({
+  label: categoryLabel(name),
+  count: counts.get(name) ?? 0,
+  href: `/categories/${slugify(name)}/`,
+  children:
+    name === PROJECT_CATEGORY
+      ? getProjects(posts).map((p) => ({
+          label: p.label,
+          count: p.posts.length,
+          href: projectUrl(p.key),
+        }))
+      : [],
+});
+
+const items: Item[] = [
+  { label: '전체 글', count: posts.length, href: '/' },
+  ...[...CATEGORY_GROUPS, ...ungrouped.map((name) => ({ label: undefined, categories: [name] }))]
+    .flatMap((group): Item[] => {
+      const children = group.categories.filter((name) => counts.has(name)).map(toItem);
+      if (!group.label || children.length === 0) return children;
+      return [
+        { label: group.label, count: children.reduce((n, c) => n + c.count, 0), children },
+      ];
+    }),
+];
+
+const path = Astro.props.active ?? Astro.url.pathname;
+const isActive = (href: string) =>
+  href === '/' ? path === '/' || /^\/page\d+\/$/.test(path) : path === href;
+const current = (href: string) => (isActive(href) ? (Astro.props.active ? 'true' : 'page') : undefined);
+---
+
+<ul class="tree">
+  {
+    items.map((item) => (
+      <li>
+        {item.href ? (
+          <a class="row top" href={item.href} aria-current={current(item.href)}>
+            {item.label} <span class="count">{item.count}</span>
+          </a>
+        ) : (
+          <p class="row top">
+            {item.label} <span class="count">{item.count}</span>
+          </p>
+        )}
+        {item.children && item.children.length > 0 && (
+          <ul class="sub">
+            {item.children.map((child) => (
+              <li>
+                <a class="row" href={child.href} aria-current={current(child.href!)}>
+                  {child.label} <span class="count">{child.count}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .tree,
+  .sub {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .sub {
+    margin: 0.1rem 0 0.5rem 0.75rem;
+    padding-left: 0.4rem;
+    border-left: 1px solid var(--line);
+  }
+
+  .row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.4rem 0.65rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--text-soft);
+    word-break: keep-all;
+  }
+
+  .top {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  a.row {
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  a.row:hover {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  .count {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  a.row[aria-current],
+  a.row[aria-current] .count {
+    color: var(--accent-text);
+  }
+
+  a.row[aria-current] {
+    background: var(--accent-soft);
+    font-weight: 700;
+  }
+</style>

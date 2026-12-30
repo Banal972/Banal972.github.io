@@ -145,10 +145,10 @@ const category = primaryCategory(post);
   }
 
   /* 홈 최상단 대표 글 */
-  @media (min-width: 860px) {
+  @container (min-width: 700px) {
     .card--featured .card-link {
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
+      grid-template-columns: 1fr 1.15fr;
       gap: 2.5rem;
       align-items: center;
     }
@@ -162,7 +162,7 @@ const category = primaryCategory(post);
     }
 
     .card--featured .card-title {
-      font-size: 1.875rem;
+      font-size: 1.625rem;
       -webkit-line-clamp: 3;
       line-clamp: 3;
     }

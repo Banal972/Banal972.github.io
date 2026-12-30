@@ -2,8 +2,10 @@ import type { APIRoute } from "astro";
 import {
   countBy,
   getPosts,
+  getProjects,
   postCategories,
   postUrl,
+  projectUrl,
   slugify,
 } from "~/lib/posts";
 
@@ -39,6 +41,10 @@ export const GET: APIRoute = async ({ site }) => {
       lastmod: newestIn(
         posts.filter((p) => postCategories(p).includes(c.name)),
       ),
+    })),
+    ...getProjects(posts).map((p) => ({
+      path: projectUrl(p.key),
+      lastmod: newestIn(p.posts),
     })),
     ...countBy(posts, (p) => p.data.tags).map((t) => ({
       path: `/tags/${slugify(t.name)}/`,

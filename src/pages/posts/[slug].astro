@@ -5,7 +5,7 @@ import type { GetStaticPaths } from 'astro';
 import Base from '~/layouts/Base.astro';
 import Toc from '~/components/Toc.astro';
 import PostCard from '~/components/PostCard.astro';
-import { SITE } from '~/consts';
+import { PROJECTS, SITE } from '~/consts';
 import { postSchema } from '~/lib/schema';
 import {
   categoryLabel,
@@ -15,6 +15,7 @@ import {
   isoDate,
   postUrl,
   primaryCategory,
+  projectUrl,
   readingTime,
   slugify,
   type Post,
@@ -23,19 +24,27 @@ import {
 export const getStaticPaths: GetStaticPaths = async () => {
   const posts = await getPosts();
 
-  return posts.map((post, i) => ({
+  return posts.map((post) => {
+    // 프로젝트 회고는 이전/다음 글이 같은 프로젝트 안에서 이어진다.
+    const series = post.data.project
+      ? posts.filter((p) => p.data.project === post.data.project)
+      : posts;
+    const i = series.indexOf(post);
+
+    return {
     // 파일명이 곧 slug 다. Chirpy 시절 `/posts/<slug>/` 를 그대로 재현한다.
     params: { slug: post.id },
     props: {
       post,
       // 배열은 최신순이라 더 새로운 글이 앞에 온다.
-      newer: posts[i - 1] ?? null,
-      older: posts[i + 1] ?? null,
+      newer: series[i - 1] ?? null,
+      older: series[i + 1] ?? null,
       related: posts
         .filter((p) => p.id !== post.id && primaryCategory(p) === primaryCategory(post))
         .slice(0, 3),
     },
-  }));
+    };
+  });
 };
 
 interface Props {
@@ -49,6 +58,7 @@ const { post, newer, older, related } = Astro.props;
 const { Content, headings } = await render(post);
 
 const category = primaryCategory(post);
+const { project } = post.data;
 const description = excerpt(post, 150);
 // 대표 이미지가 없으면 빌드 때 그려둔 글 전용 소셜 카드를 쓴다.
 const socialImage = post.data.heroImage ?? `/og/${post.id}.png`;
@@ -67,15 +77,24 @@ const hasToc = tocHeadings.length >= 2;
   publishedAt={post.data.date}
   updatedAt={post.data.updated}
   contentGroup={categoryLabel(category)}
+  menuPath={project ? projectUrl(project) : `/categories/${slugify(category)}/`}
 >
   <article class="post">
     {/* 제목·본문·꼬리말을 한 그리드에 넣어야 목차 컬럼이 있어도 세로 축이 안 어긋난다 */}
     <div class:list={['container', 'post-shell', { 'has-toc': hasToc }]}>
       <div class="post-main">
         <header class="post-head">
-          <a class="post-category" href={`/categories/${slugify(category)}/`}>
-            {categoryLabel(category)}
-          </a>
+          <p class="post-category">
+            <a href={`/categories/${slugify(category)}/`}>{categoryLabel(category)}</a>
+            {
+              project && (
+                <>
+                  <span class="sep" aria-hidden="true">›</span>
+                  <a href={projectUrl(project)}>{PROJECTS[project].label}</a>
+                </>
+              )
+            }
+          </p>
           <h1>{post.data.title}</h1>
 
           <div class="post-meta">
@@ -167,7 +186,6 @@ const hasToc = tocHeadings.length >= 2;
   }
 
   .post-category {
-    display: inline-block;
     font-size: 0.8125rem;
     font-weight: 700;
     color: var(--accent-text);
@@ -235,7 +253,7 @@ const hasToc = tocHeadings.length >= 2;
   }
 
   /* 넓은 화면에서만 오른쪽 여백에 목차를 띄운다 */
-  @media (min-width: 1120px) {
+  @container (min-width: 1000px) {
     .post-shell.has-toc {
       grid-template-columns: minmax(0, 1fr) 220px;
       /* align-items 를 start 로 두면 aside 높이가 내용만큼이라 sticky 가 움직일 공간이 없다 */

@@ -1,19 +1,32 @@
 ---
 import { SITE, NAV } from '~/consts';
 
+// 카테고리는 왼쪽 메뉴와 서랍에 늘 있어서 상단에서는 뺀다.
+const items = NAV.filter((item) => item.href !== '/categories/');
 const path = Astro.url.pathname;
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
 
 <header class="site-header">
-  <div class="container bar">
+  <div class="bar">
+    <button
+      type="button"
+      class="icon-btn menu-btn"
+      data-menu-open
+      aria-label="카테고리 메뉴 열기"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"></path>
+      </svg>
+    </button>
+
     <a class="logo" href="/" aria-label={`${SITE.title} 홈`}>
       <span class="logo-text">{SITE.title}</span>
     </a>
 
     <nav class="nav" aria-label="주요 메뉴">
       {
-        NAV.map((item) => (
+        items.map((item) => (
           <a href={item.href} class:list={['nav-link', { active: isActive(item.href) }]}>
             {item.label}
           </a>
@@ -62,8 +75,10 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     border-bottom: 1px solid var(--line);
   }
 
+  /* 왼쪽 끝에 붙는 카테고리 메뉴와 로고의 세로선을 맞춘다 */
   .bar {
     height: var(--header-h);
+    padding-inline: 1.55rem;
     display: flex;
     align-items: center;
     gap: 1.75rem;
@@ -150,6 +165,17 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     height: 19px;
   }
 
+  .menu-btn {
+    flex-shrink: 0;
+    margin-inline: -0.5rem -1.25rem;
+  }
+
+  @media (min-width: 960px) {
+    .menu-btn {
+      display: none;
+    }
+  }
+
   .i-moon {
     display: none;
   }
@@ -164,7 +190,12 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
 
   @media (max-width: 720px) {
     .bar {
+      padding-inline: var(--gutter);
       gap: 1rem;
+    }
+
+    .menu-btn {
+      margin-right: -0.6rem;
     }
 
     .nav {

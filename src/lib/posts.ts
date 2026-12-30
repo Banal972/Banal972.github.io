@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from "astro:content";
-import { CATEGORY_META } from "~/consts";
+import { CATEGORY_META, PROJECTS } from "~/consts";
 
 export type Post = CollectionEntry<"blog">;
 
@@ -123,4 +123,16 @@ export function renderedHtml(post: Post, site: URL | string): string {
     /(src|href)="\/(?!\/)/g,
     (_m, attr) => `${attr}="${new URL("/", site).href}`,
   );
+}
+
+export const projectUrl = (key: string) => `/projects/${key}/`;
+
+/** 글이 있는 프로젝트만, 최근에 글을 쓴 순서로. posts 는 최신순이어야 한다. */
+export function getProjects(posts: Post[]) {
+  const keys = new Set(posts.flatMap((p) => p.data.project ?? []));
+  return [...keys].map((key) => ({
+    key,
+    ...PROJECTS[key],
+    posts: posts.filter((p) => p.data.project === key),
+  }));
 }

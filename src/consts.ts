@@ -8,6 +8,8 @@ export const SITE = {
   locale: "ko_KR",
   author: {
     name: "SPBABO",
+    /** 왼쪽 메뉴 프로필에 나오는 한 줄 소개. \u00a0 는 그 자리에서 줄이 안 바뀌게 하는 공백이다. */
+    bio: "혼자 이것저것 만들면서, 그동안 안\u00a0적었던 것들을 적습니다.",
     email: "spbabo972@gmail.com",
     avatar: "/assets/img/profile.jpg",
     github: "https://github.com/Banal972",
@@ -52,8 +54,33 @@ export const CATEGORY_META: Record<string, { label: string; hue: number }> = {
   Nextjs: { label: "Next.js", hue: 220 },
   React: { label: "React", hue: 199 },
   Foundation: { label: "기초·개념", hue: 160 },
-  Blog: { label: "회고·기록", hue: 340 },
+  Blog: { label: "회고록", hue: 340 },
   Javascript: { label: "JS · TS", hue: 45 },
   Flutter: { label: "Flutter", hue: 205 },
   Etc: { label: "Etc", hue: 210 },
 };
+
+/**
+ * 왼쪽 메뉴의 묶음. 여기 없는 카테고리는 묶음 없이 맨 아래에 나온다.
+ * 카테고리가 하나뿐이면 label 을 생략하고 한 단계로 보여준다.
+ */
+export const CATEGORY_GROUPS: { label?: string; categories: string[] }[] = [
+  { label: "프론트엔드", categories: ["Nextjs", "React", "Javascript"] },
+  { label: "앱", categories: ["Native", "Flutter"] },
+  { categories: ["Foundation"] },
+  { categories: ["Blog"] },
+];
+
+/** 프로젝트 회고가 들어가는 카테고리(회고록). 메뉴에서 이 아래에 프로젝트가 붙는다. */
+export const PROJECT_CATEGORY = "Blog";
+
+/**
+ * 회고록을 쓰는 프로젝트. 키가 `/projects/<키>/` 주소이자 글 frontmatter 의 `project` 값이다.
+ * 글이 한 편도 없는 프로젝트는 화면에 나오지 않는다.
+ *
+ * 예) "my-app": { label: "내 앱", description: "무엇을 만드는지 한 줄", period: "2026.09 ~ 진행 중" },
+ */
+export const PROJECTS: Record<
+  string,
+  { label: string; description: string; period?: string }
+> = {};

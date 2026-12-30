@@ -1,5 +1,6 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
+import { PROJECT_CATEGORY, PROJECTS } from "./consts";
 
 const blog = defineCollection({
   loader: glob({
@@ -19,12 +20,21 @@ const blog = defineCollection({
     /** 주제 축은 하나만 쓴다. 세부 키워드는 tags 로 내린다. */
     categories: z.array(z.string()).max(1).default([]),
     tags: z.array(z.string()).default([]),
+    /** 프로젝트 회고일 때만 쓴다. `src/consts.ts` 의 PROJECTS 키. */
+    project: z
+      .string()
+      .refine((key) => Object.hasOwn(PROJECTS, key), {
+        message: "src/consts.ts 의 PROJECTS 에 없는 프로젝트입니다",
+      })
+      .optional(),
     /** `/assets/img/...` 처럼 public 기준 절대 경로 */
     heroImage: z.string().optional(),
     heroAlt: z.string().optional(),
     draft: z.boolean().default(false),
     /** 홈 상단 고정 */
     pin: z.boolean().default(false),
+  }).refine((d) => !d.project || d.categories[0] === PROJECT_CATEGORY, {
+    message: `project 를 쓰는 글의 categories 는 ["${PROJECT_CATEGORY}"] 여야 합니다`,
   }),
 });
 

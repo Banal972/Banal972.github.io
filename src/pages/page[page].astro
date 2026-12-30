@@ -3,10 +3,9 @@ import type { GetStaticPaths } from 'astro';
 
 import Base from '~/layouts/Base.astro';
 import PostGrid from '~/components/PostGrid.astro';
-import CategoryChips from '~/components/CategoryChips.astro';
 import Pagination from '~/components/Pagination.astro';
 import { SITE } from '~/consts';
-import { countBy, getPosts, postCategories, withPinned, type Post } from '~/lib/posts';
+import { getPosts, withPinned, type Post } from '~/lib/posts';
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const all = withPinned(await getPosts());
@@ -21,8 +20,6 @@ export const getStaticPaths: GetStaticPaths = async () => {
         page,
         totalPages,
         posts: all.slice((page - 1) * SITE.postsPerPage, page * SITE.postsPerPage),
-        categories: countBy(all, postCategories),
-        total: all.length,
       },
     };
   });
@@ -32,11 +29,9 @@ interface Props {
   page: number;
   totalPages: number;
   posts: Post[];
-  categories: { name: string; count: number }[];
-  total: number;
 }
 
-const { page, totalPages, posts, categories, total } = Astro.props;
+const { page, totalPages, posts } = Astro.props;
 ---
 
 <Base title={`전체 글 ${page}페이지`} noindex>
@@ -45,8 +40,6 @@ const { page, totalPages, posts, categories, total } = Astro.props;
       <h2>전체 글</h2>
       <span class="total">{page} / {totalPages} 페이지</span>
     </div>
-
-    <CategoryChips categories={categories} total={total} />
 
     <div class="feed-grid">
       <PostGrid posts={posts} />
@@ -65,9 +58,5 @@ const { page, totalPages, posts, categories, total } = Astro.props;
     font-size: 0.875rem;
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
-  }
-
-  .feed-grid {
-    margin-top: 2.25rem;
   }
 </style>

@@ -4,7 +4,6 @@ import type { GetStaticPaths } from 'astro';
 import Base from '~/layouts/Base.astro';
 import { collectionSchema } from '~/lib/schema';
 import PostGrid from '~/components/PostGrid.astro';
-import CategoryChips from '~/components/CategoryChips.astro';
 import {
   categoryLabel,
   countBy,
@@ -23,8 +22,6 @@ export const getStaticPaths: GetStaticPaths = async () => {
     props: {
       name: c.name,
       posts: posts.filter((p) => postCategories(p).includes(c.name)),
-      categories,
-      total: posts.length,
     },
   }));
 };
@@ -32,11 +29,9 @@ export const getStaticPaths: GetStaticPaths = async () => {
 interface Props {
   name: string;
   posts: Post[];
-  categories: { name: string; count: number }[];
-  total: number;
 }
 
-const { name, posts, categories, total } = Astro.props;
+const { name, posts } = Astro.props;
 const label = categoryLabel(name);
 const description = `${label} 카테고리의 글 ${posts.length}편.`;
 const schema = collectionSchema({
@@ -60,10 +55,7 @@ const schema = collectionSchema({
   </section>
 
   <section class="container">
-    <CategoryChips categories={categories} active={name} total={total} />
-    <div class="grid-wrap">
-      <PostGrid posts={posts} />
-    </div>
+    <PostGrid posts={posts} />
   </section>
 </Base>
 
@@ -81,9 +73,5 @@ const schema = collectionSchema({
     margin-top: 0.65rem;
     color: var(--text-muted);
     font-size: 0.9375rem;
-  }
-
-  .grid-wrap {
-    margin-top: 2.25rem;
   }
 </style>
